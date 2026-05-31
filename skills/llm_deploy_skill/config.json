@@ -1,0 +1,17 @@
+{
+    "name": "llm_deploy_skill",
+    "version": "5.1.0",
+    "description": "全参数化LLM自动部署系统",
+    "trigger_words": ["部署模型","启动推理"],
+    "use_type": "text",
+    "need_auth": false,
+    "defaults": {
+        "server_ip": "10.5.64.8",
+        "user": "enrigin",
+        "passwd": "Test@123#En",
+        "container": "vllm_test",
+        "port": 8123,
+        "log_dir": "/log/vllm_deploy",
+        "gpu_memory_utilization": 0.8
+    }
+}

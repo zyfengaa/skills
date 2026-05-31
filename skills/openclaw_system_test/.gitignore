@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+.pip-cache/
+
+# Test results (generated)
+results/*.json
+results/*.md
+results/ipc/
+results/state.json
+
+# CI artifacts
+archive/
+public/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store

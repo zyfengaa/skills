@@ -1,0 +1,46 @@
+stages:
+  - check
+  - deploy
+
+# 启用 GitLab 官方共享 Runner（关键！解决 pending）
+default:
+  image: python:3.9-alpine
+
+
+variables:
+  DEPLOY_PORT: "22"
+  DEPLOY_PATH: $DEPLOY_PATH
+
+syntax-check:
+  stage: check
+  script:
+    - python -m py_compile scripts/main.py
+    - python -m py_compile scripts/conductor.py
+  only:
+    - master
+
+deploy:
+  stage: deploy
+  image: ubuntu:22.04  
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq openssh-client rsync
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - chmod 600 "$SSH_PRIVATE_KEY"
+    - eval $(ssh-agent -s)
+    - ssh-add "$SSH_PRIVATE_KEY"
+    - ssh-keyscan -p $DEPLOY_PORT $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null
+  script:
+    - rsync -avz --delete
+      --exclude='.git/'
+      --exclude='.claude/'
+      --exclude='results/'
+      --exclude='__pycache__/'
+      --exclude='.venv/'
+      --exclude='tests/'
+      -e "ssh -p $DEPLOY_PORT"
+      ./
+      root@$DEPLOY_HOST:$DEPLOY_PATH/
+  only:
+    - master
+  # 删掉 when: manual → 自动部署
